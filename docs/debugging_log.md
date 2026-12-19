@@ -79,3 +79,59 @@ Restored `ports: ["8000:8000"]` under `api` while keeping `ports: ["127.0.0.1:${
 
 ### Verification
 Ran `docker compose up -d` and verified both containers started cleanly and `curl -i http://localhost:8000/health` returned `200 OK`.
+
+---
+
+## Incident 04: Ruff Static Analysis Failures (`B008`, `BLE001`, Import & Typing Rules)
+
+- **Date:** 2026-12-19
+- **Component:** `backend/app/api/v1/profile.py`, `backend/app/core/database.py`, `backend/alembic/`
+- **Severity:** Medium (failed code quality gate)
+
+### Symptom
+Running `docker compose exec api ruff check .` reported 10 lint errors:
+- `B008` in `app/api/v1/profile.py`: function call `Depends(...)` used directly in parameter defaults.
+- `BLE001` in `app/core/database.py`: blind `except Exception:` in `check_db_health()`.
+- 8 auto-fixable import sorting, `__all__` sorting, and Python 3.12 type annotation issues (`I001`, `UP035`, `UP007`, `RUF022`).
+
+### Root Cause
+- Using `Depends()` as a default value violates flake8-bugbear (`B008`) instead of FastAPI's modern `Annotated[T, Depends(...)]` pattern.
+- Catching a bare `Exception` in `check_db_health()` risks silently masking non-database programming bugs behind a `503` health response.
+
+### Fix
+1. Ran `docker compose exec api ruff check --fix .` to resolve the 8 formatting/import/typing rules.
+2. Refactored `get_my_profile` in `backend/app/api/v1/profile.py` to use `Annotated[str, Depends(get_current_employee_code)]` and `Annotated[Session, Depends(get_db)]`.
+3. Narrowed the exception handler in `check_db_health()` (`backend/app/core/database.py`) to catch `SQLAlchemyError` specifically.
+
+### Verification
+`docker compose exec api ruff check .` returned `All checks passed!`.
+
+---
+
+## Incident 05: `ImportError` for `SQLAlchemyError` During `pytest` Collection
+
+- **Date:** 2026-12-19
+- **Component:** `backend/app/core/database.py`
+- **Severity:** Blocker (broke application import and test suite collection)
+
+### Symptom
+Running `docker compose exec api pytest -v` failed during `conftest.py` import:
+```text
+app/core/database.py:3: in <module>
+    from sqlalchemy import SQLAlchemyError, create_engine, text
+E   ImportError: cannot import name 'SQLAlchemyError' from 'sqlalchemy'
+```
+
+### Root Cause
+While resolving Incident 04 (`BLE001`), `SQLAlchemyError` was imported from the top-level `sqlalchemy` namespace instead of `sqlalchemy.exc`.
+
+### Fix
+Corrected the import in `backend/app/core/database.py`:
+```python
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import SQLAlchemyError
+```
+
+### Verification & Prevention
+- Ran the combined quality gate `docker compose exec api pytest -v && docker compose exec api ruff check .` and verified all 3 integration/contract tests passed alongside zero lint errors.
+- Always run `pytest` immediately after lint refactors to catch runtime import regressions before committing.

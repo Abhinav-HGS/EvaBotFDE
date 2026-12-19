@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -11,8 +13,8 @@ router = APIRouter(tags=["Profile"])
 
 @router.get("/me/profile", response_model=EmployeeProfileResponse)
 def get_my_profile(
-    employee_code: str = Depends(get_current_employee_code),
-    db: Session = Depends(get_db),
+    employee_code: Annotated[str, Depends(get_current_employee_code)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> EmployeeProfileResponse:
     employee = ProfileService(db).get_employee_profile(employee_code)
     return EmployeeProfileResponse.model_validate(employee)

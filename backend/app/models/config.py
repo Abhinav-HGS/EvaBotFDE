@@ -5,8 +5,8 @@ from sqlalchemy import Boolean, Index, Integer, Numeric, String, Text, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
 from app.core.base import AuditMixin
+from app.core.database import Base
 
 
 class SystemConfig(AuditMixin, Base):
