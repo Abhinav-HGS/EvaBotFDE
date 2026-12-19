@@ -37,16 +37,16 @@ flowchart LR
 # docker compose exec api ruff check .
 ```
 
-![Pytest and Ruff Results](./assets/week1/pytest_results.png)
+![Pytest and Ruff Results](./assets/pytest_results.png)
 
 ---
 
 ## 4. Live Endpoint & Database Verification
 
 ### API Contracts (`/health` and `/me/profile`)
-![Health Verification](./assets/week1/health.png)
-![Profile Verification](./assets/week1/profile.png)
+![Health Verification](./assets/health.png)
+![Profile Verification](./assets/profile.png)
 
 ### Docker Containers & Migrated PostgreSQL Schema
-![Docker Verification](./assets/week1/docker.png) 
-![DB Verification](./assets/week1/db.png)
+![Docker Verification](./assets/docker.png) 
+![DB Verification](./assets/db.png)

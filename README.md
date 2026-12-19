@@ -95,4 +95,4 @@ docker compose exec api ruff check .
 - `main` is protected; all work is merged via short-lived feature and fix branches (`chore/repo-baseline`, `feat/db-foundation`, `feat/api-skeleton`, `fix/debugging-exercise`).
 - Each pull request documents the change scope, verification commands, and passing `pytest` output.
 
-> **Technical Decisions, Architecture Diagram & Test Evidence:** See [`docs/evidence.md`](docs/evidence.md).
+> **Technical Decisions, Architecture Diagram & Test Evidence:** See [`docs/evidence.md`](docs/week1/evidence.md).
